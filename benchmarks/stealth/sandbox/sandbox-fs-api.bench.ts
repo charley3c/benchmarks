@@ -30,6 +30,7 @@ import {
   type ParticipantRecords,
   type TaskContext,
 } from '@benchsdk/runner';
+import { sail } from '@computesdk/sail';
 import { providers } from './providers.js';
 import type { ProviderConfig } from './types.js';
 import { SIZE_SWEEP, scoreRoundTripMs } from './sandbox-fs-api.js';
@@ -172,6 +173,20 @@ const scoringMetrics: BenchmarkScoringConfig['metrics'] = [
   { key: 'deleteMs', label: 'Delete', unit: 'ms', ceiling: 600_000, weights: { median: 0, p95: 0, p99: 0 } },
 ];
 
+// Sail: create this benchmark's Sailbox in Sail's us-east region, which is
+// closer to the runner than Sail's default region, so file transfers take a
+// shorter path.
+function withFsApiSailFactory(participant: ProviderConfig): ProviderConfig {
+  return {
+    ...participant,
+    createCompute: () => sail({ apiKey: process.env.SAIL_API_KEY!, region: 'us-east' }),
+  };
+}
+
+const participants = providers.map((p) =>
+  p.name === 'sail' ? withFsApiSailFactory(p) : p,
+);
+
 const baseConfig = {
   benchmarkSlug: process.env.BENCHMARK_SLUG ?? 'sandbox-fs-api',
   benchmarkName: process.env.BENCHMARK_NAME ?? 'Sandbox Filesystem API Throughput',
@@ -180,7 +195,7 @@ const baseConfig = {
   // across sizes (task N tests fileSizes[N % len]), so `rounds` rounds per
   // size → rounds * sizes tasks in one sandbox (4 → 20 tests).
   iterations: scheduledTasks,
-  participants: providers,
+  participants,
   // Run-level sizing context surfaced in the platform run config.
   dimensions: {
     iterations: String(rounds),
