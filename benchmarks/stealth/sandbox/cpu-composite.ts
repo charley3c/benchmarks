@@ -21,18 +21,20 @@ export interface CompositeComponent {
 }
 
 /**
- * References are round numbers near one current x86 cloud vCPU (single
- * thread, Node 24). SHA-256's reference assumes the CPU's SHA instructions are
+ * References are round numbers near the geometric mean of single-thread rates
+ * measured with Node 24 on idle EC2 c6i, i7i and m7a instances (Ice Lake,
+ * Emerald Rapids and Zen 4), so one current x86 cloud vCPU running alone scores
+ * about 100. SHA-256's reference assumes the CPU's SHA instructions are
  * available, which is the common case.
  */
 export const COMPONENTS: Readonly<Record<string, CompositeComponent>> = {
-  parse: { weight: 0.15, reference: 25, unit: 'MB/s', description: 'compile 256 KB of JavaScript with V8 (vm.Script)' },
-  zlib: { weight: 0.15, reference: 15, unit: 'MB/s', description: 'deflate (level 6) and inflate the same source' },
-  json: { weight: 0.15, reference: 50, unit: 'MB/s', description: 'JSON.parse and JSON.stringify a 700 KB lockfile-like document' },
-  regex: { weight: 0.15, reference: 25, unit: 'MB/s', description: 'tokenize the source with a regex and collapse whitespace' },
-  sort: { weight: 0.15, reference: 350, unit: 'k items/s', description: 'allocate 100k records, sort by string key, index in a Map' },
-  interp: { weight: 0.15, reference: 35, unit: 'k evals/s', description: 'tree-walking evaluation of a 2k-node expression' },
-  sha256: { weight: 0.1, reference: 1000, unit: 'MB/s', description: 'SHA-256 of a 1 MiB buffer (node:crypto)' },
+  parse: { weight: 0.15, reference: 75, unit: 'MB/s', description: 'compile 256 KB of JavaScript with V8 (vm.Script)' },
+  zlib: { weight: 0.15, reference: 30, unit: 'MB/s', description: 'deflate (level 6) and inflate the same source' },
+  json: { weight: 0.15, reference: 150, unit: 'MB/s', description: 'JSON.parse and JSON.stringify a 700 KB lockfile-like document' },
+  regex: { weight: 0.15, reference: 70, unit: 'MB/s', description: 'tokenize the source with a regex and collapse whitespace' },
+  sort: { weight: 0.15, reference: 1400, unit: 'k items/s', description: 'allocate 100k records, sort by string key, index in a Map' },
+  interp: { weight: 0.15, reference: 100, unit: 'k evals/s', description: 'tree-walking evaluation of a 2k-node expression' },
+  sha256: { weight: 0.1, reference: 1500, unit: 'MB/s', description: 'SHA-256 of a 1 MiB buffer (node:crypto)' },
 };
 
 export const COMPONENT_NAMES = Object.keys(COMPONENTS);

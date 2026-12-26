@@ -38,6 +38,19 @@ test('one component moves the index by at most its weight', () => {
   assert.ok(Math.abs(compositeIndex(fastSha) - 100 * 4 ** COMPONENTS.sha256.weight) < 1e-9);
 });
 
+test('references put measured current x86 vCPUs near 100', () => {
+  // Mean single-thread rates from five runs each, Node 24.24.0, idle EC2 .2xlarge instances.
+  const measured = {
+    'c6i (Ice Lake)': { parse: 66.4, zlib: 29.3, json: 133, regex: 66.6, sort: 1207, interp: 84.2, sha256: 1330 },
+    'i7i (Emerald Rapids)': { parse: 82.9, zlib: 31.9, json: 174, regex: 80.1, sort: 1522, interp: 106, sha256: 1862 },
+    'm7a (Zen 4)': { parse: 81.3, zlib: 28.3, json: 133, regex: 69.4, sort: 1462, interp: 102, sha256: 1814 },
+  };
+  for (const [machine, rates] of Object.entries(measured)) {
+    const index = compositeIndex(rates);
+    assert.ok(index > 80 && index < 125, `${machine} scores ${index.toFixed(0)}`);
+  }
+});
+
 test('missing or nonpositive rates give no index', () => {
   const { sort, ...missing } = references;
   assert.equal(compositeIndex(missing), undefined);
